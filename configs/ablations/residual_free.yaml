@@ -1,0 +1,6 @@
+# 严格同构对照：同维自由状态修正分支（任务书 §11,唯一差异=状态表示与更新方式）
+base: ../metr_la_taiji_residual.yaml
+model:
+  branch: free
+training:
+  out_dir: runs/residual_free

@@ -1,0 +1,6 @@
+# 无图无滚动对照：编码器直接输出 12 步残差（回答"动态图滚动是否必要"）
+base: ../metr_la_taiji_residual.yaml
+model:
+  branch: mlp
+training:
+  out_dir: runs/residual_mlp

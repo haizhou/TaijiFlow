@@ -1,0 +1,32 @@
+# Graph WaveNet 主基线（任务书 §6.1）
+data:
+  name: metr_la
+  speed_h5: data/metr-la.h5
+  adj_pkl: data/adj_mx.pkl
+  t_in: 12
+  t_out: 12
+  ratios: [0.7, 0.1, 0.2]
+  batch_size: 64
+  add_time_of_day: true
+
+model:
+  name: graph_wavenet
+  residual_channels: 32
+  dilation_channels: 32
+  skip_channels: 128
+  end_channels: 256
+  dropout: 0.3
+  use_adaptive_adj: true
+  adaptive_dim: 10
+
+training:
+  epochs: 100
+  patience: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  seeds: [1]
+  out_dir: runs/graphwavenet
+
+loss:
+  forecast_weight: 1.0

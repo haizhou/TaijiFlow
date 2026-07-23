@@ -1,0 +1,7 @@
+# Taiji-Bottleneck-with-Context：Decoder 额外读冻结 H_t 的宽松消融（任务书 §3.3）
+# 不是论文主模型——用于量化严格通路付出的精度代价
+base: ../metr_la_taijiflow.yaml
+model:
+  decoder_context: true
+training:
+  out_dir: runs/ablation_decoder_context

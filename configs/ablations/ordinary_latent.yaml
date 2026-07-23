@@ -1,0 +1,6 @@
+# Ordinary Latent：同维自由潜在状态,无边界/投影/转向分离（任务书 §6.1 第 3 项）
+base: ../metr_la_taijiflow.yaml
+model:
+  ordinary_latent: true
+training:
+  out_dir: runs/ablation_ordinary_latent

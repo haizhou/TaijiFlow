@@ -1,0 +1,6 @@
+# Local-4 消融：注意力只看最近 4 个 token(20 分钟),回答"长历史是否必要"
+base: ../metr_la_taiji_causal.yaml
+model:
+  attn_window: 4
+training:
+  out_dir: runs/causal_local4

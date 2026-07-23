@@ -1,0 +1,8 @@
+# PEMS-BAY 第二数据集（任务书 §7）：仅换数据路径，模型配置与 METR-LA 保持一致
+base: metr_la_taijiflow.yaml
+data:
+  name: pems_bay
+  speed_h5: data/pems-bay.h5
+  adj_pkl: data/adj_mx_bay.pkl
+training:
+  out_dir: runs/taijiflow_bay

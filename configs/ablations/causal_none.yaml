@@ -1,0 +1,8 @@
+# 纯基础路消融：无修正通道,量化 causal 骨架本身的水平
+base: ../metr_la_taiji_causal.yaml
+model:
+  branch: none
+loss:
+  sparse_weight: 0.0
+training:
+  out_dir: runs/causal_none

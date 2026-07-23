@@ -1,0 +1,57 @@
+# TaijiFlow-Causal 正式模型（v5，任务书 §12）：因果生成前缀 + 太极门控趋势修正
+data:
+  name: metr_la
+  speed_h5: data/metr-la.h5
+  adj_pkl: data/adj_mx.pkl
+  t_in: 12
+  t_out: 12
+  ratios: [0.7, 0.1, 0.2]
+  batch_size: 128             # A100 上 64 远未喂饱;归因组经 base 继承统一(勿单改一个)
+  add_time_of_day: true
+  missing_value: 0.0
+
+model:
+  name: taiji_causal
+  branch: taiji               # taiji(正式) | free(同构对照) | none(纯基础路)
+  d_model: 64
+  heads: 4
+  attn_layers: 2
+  attn_window: null           # Local-4 消融改 4(只看最近 20 分钟)
+  dropout: 0.1
+  msg_dim: 32
+  use_adaptive_adj: true
+  adaptive_dim: 10
+  separate_up_down: true
+  r_min: 0.1
+  kappa_v: 1.0                # 水平中心相对锚点的最大偏移(标准化单位)
+  kappa_d: auto               # 趋势中心界 = 2×deadband/σ
+  anchor_quantile: 0.3        # per-sensor 临界速度锚点分位数(训练段)
+  c_max: 1.0                  # 每步趋势修正软上界(标准化单位)
+  amp_bias: -8.0              # 零初始化:初始严格等于纯 causal 基础模型
+  gate_bias: -4.0
+  prefix_noise_std: 0.02      # 训练时真值前缀加噪,适应不完美历史
+
+training:
+  epochs: 100                 # 60 时 ε=0 阶段只有 10 个 epoch,明显欠训练;归因组统一 100
+  patience: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  amp: true                   # BF16(A100);归因组经 base 继承统一开启,评价恒为 FP32
+  seeds: [1]
+  # 两阶段:前 25 epoch ε=1(并行 causal TF,快);之后线性退火到 0(串行前缀替换)
+  scheduled_sampling: {start: 1.0, hold_epochs: 25, end_epoch: 50}
+  sparse_warmup: {zero_until: 5, ramp_until: 15}
+  out_dir: runs/causal_taiji
+
+loss:
+  forecast_weight: 1.0
+  sparse_weight: 0.0001       # λ‖δd‖₁,候选 {1e-5,1e-4,1e-3} 只看验证集选
+
+events:
+  delta_quantile: 0.6
+  k_window: 3
+  k_persist: 3
+  smooth: 3
+  max_missing_ratio: 0.3
+  min_valid_slope: 3

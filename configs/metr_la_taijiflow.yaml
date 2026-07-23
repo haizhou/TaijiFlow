@@ -1,0 +1,55 @@
+# TaijiFlow 正式模型（v3：联合滚动 + Bottleneck + 严格动力学通路，任务书 §3）
+data:
+  name: metr_la
+  speed_h5: data/metr-la.h5
+  adj_pkl: data/adj_mx.pkl
+  t_in: 12
+  t_out: 12
+  ratios: [0.7, 0.1, 0.2]
+  batch_size: 64
+  add_time_of_day: true
+  missing_value: 0.0          # 缺失编码（METR-LA 约定 0=缺失；NaN 恒视为缺失）
+
+model:
+  name: taijiflow
+  hidden_dim: 32
+  msg_dim: 32
+  q_dim: 32                   # Transition 工作表示宽度（Decoder 唯一状态入口）
+  tier: bottleneck            # explicit | bottleneck | unconstrained
+  residual_dim: 4
+  rollout: joint              # joint(版本B,正式) | static(版本A,消融)
+  decoder_context: false      # 严格通路：Decoder 不读 H_t（true 为宽松消融）
+  ordinary_latent: false
+  separate_up_down: true
+  use_adaptive_adj: true
+  adaptive_dim: 10
+  dynamic_boundary: true
+  asymmetric_boundary: true
+  use_future_gate: true       # 未来极性门控 g_future（Phase 1 无监督）
+  r_min: 0.1
+  center_max: auto            # 动态中心界 κ：auto = 2×deadband/σ（训练段统计）
+
+training:
+  epochs: 100
+  patience: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  seeds: [1]                  # Phase D 换成 [1,2,3,4,5]
+  scheduled_sampling: {start: 0.5, end_epoch: 30}
+  rollout_curriculum: {start_k: 3, grow_every: 2}
+  out_dir: runs/taijiflow
+
+loss:                         # 第一阶段全部辅助损失为 0（任务书 §5）
+  forecast_weight: 1.0
+  polarity_weight: 0.0
+  gate_weight: 0.0            # g_future 门控监督（标签=未来极性）
+  smooth_weight: 0.0
+
+events:                       # 转向事件定义（任务书 §4）
+  delta_quantile: 0.6
+  k_window: 3
+  k_persist: 3
+  smooth: 3
+  max_missing_ratio: 0.3
+  min_valid_slope: 3          # 斜率窗口最少原始有效观测数

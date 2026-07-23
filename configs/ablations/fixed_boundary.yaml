@@ -1,0 +1,7 @@
+# Fixed Taiji：固定中心 c=0、固定对称阈值（任务书 §6.3）
+base: ../metr_la_taijiflow.yaml
+model:
+  dynamic_boundary: false
+  asymmetric_boundary: false
+training:
+  out_dir: runs/ablation_fixed_boundary

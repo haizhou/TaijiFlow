@@ -1,0 +1,6 @@
+# No-Direction：上下游消息合并为对称支持（任务书 §6.3）
+base: ../metr_la_taijiflow.yaml
+model:
+  separate_up_down: false
+training:
+  out_dir: runs/ablation_no_direction

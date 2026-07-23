@@ -1,0 +1,6 @@
+# Symmetric Boundary：强制 r⁻ = r⁺（任务书 §6.3）
+base: ../metr_la_taijiflow.yaml
+model:
+  asymmetric_boundary: false
+training:
+  out_dir: runs/ablation_symmetric_boundary

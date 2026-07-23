@@ -1,0 +1,49 @@
+# TaijiResidual 正式模型（v4，任务书 §11）：冻结 GWNet + 太极趋势残差修正
+data:
+  name: metr_la
+  speed_h5: data/metr-la.h5
+  adj_pkl: data/adj_mx.pkl
+  t_in: 12
+  t_out: 12
+  ratios: [0.7, 0.1, 0.2]
+  batch_size: 64
+  add_time_of_day: true
+  missing_value: 0.0
+
+model:
+  name: taiji_residual
+  branch: taiji               # taiji(正式) | free(同构对照) | mlp(无图无滚动对照)
+  base_config: configs/metr_la_graphwavenet.yaml
+  base_ckpt: runs/graphwavenet/seed1/best.pt   # 由验证集选出的冻结基线
+  hidden_dim: 32
+  msg_dim: 32
+  use_adaptive_adj: true
+  adaptive_dim: 10
+  separate_up_down: true
+  r_min: 0.1
+  center_max: auto            # κ = 2×deadband/σ(训练段)
+  c_max: auto                 # 修正上界 = 训练集 |残差| 0.95 分位(标准化单位)
+  amp_bias: -8.0              # 近零初始化;若阶段一学习停滞可上调(如 -4)
+  gate_bias: -4.0             # 同上(如 -2)
+
+training:
+  epochs: 60
+  patience: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 5.0
+  seeds: [1]                  # Phase D: [1,2,3,4,5],与对照配对同种子
+  sparse_warmup: {zero_until: 5, ramp_until: 15}
+  out_dir: runs/residual_taiji
+
+loss:
+  forecast_weight: 1.0
+  sparse_weight: 0.0001       # λ 候选 {1e-5, 1e-4, 1e-3},只按验证集选(任务书 §8)
+
+events:
+  delta_quantile: 0.6
+  k_window: 3
+  k_persist: 3
+  smooth: 3
+  max_missing_ratio: 0.3
+  min_valid_slope: 3

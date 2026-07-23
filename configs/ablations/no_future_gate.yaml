@@ -1,0 +1,6 @@
+# No-Future-Gate：去掉未来极性门控,只留当前极性与运动（任务书 §6.3）
+base: ../metr_la_taijiflow.yaml
+model:
+  use_future_gate: false
+training:
+  out_dir: runs/ablation_no_future_gate

@@ -1,0 +1,7 @@
+# Taiji-Unconstrained：大残差状态,负面对照（任务书 §3.3）
+base: ../metr_la_taijiflow.yaml
+model:
+  tier: unconstrained
+  residual_dim: 32
+training:
+  out_dir: runs/ablation_tier_unconstrained

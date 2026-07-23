@@ -1,0 +1,6 @@
+# 严格同构对照：修正路用同维自由状态(无相空间投影/无边界约束),其余全部相同
+base: ../metr_la_taiji_causal.yaml
+model:
+  branch: free
+training:
+  out_dir: runs/causal_free

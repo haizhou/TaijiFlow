@@ -1,0 +1,8 @@
+# 版本 A：静态邻域一次性多步预测（任务书 §6.1 第 4 项）
+base: ../metr_la_taijiflow.yaml
+model:
+  rollout: static
+training:
+  out_dir: runs/ablation_static
+  rollout_curriculum: null
+  scheduled_sampling: null
